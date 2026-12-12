@@ -1,0 +1,6 @@
+,json_valid,subtotal_acc,tax_acc,total_acc,item_name_f1,sec_per_receipt
+"Qwen3-1.7B text, untrained",0.99,0.59,0.81,0.69,0.584,
+"Claude Haiku 5.5, text (prompted)",1.0,0.93,0.97,0.91,0.854,
+"Qwen3-1.7B text, fine-tuned",1.0,0.97,0.98,0.97,0.869,
+"Qwen3-VL-2B image, untrained",1.0,0.61,0.66,0.82,0.662,3.51
+"Qwen3-VL-2B image, fine-tuned",1.0,0.93,0.9,0.91,0.806,3.09

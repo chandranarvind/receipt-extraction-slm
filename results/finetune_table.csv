@@ -1,0 +1,6 @@
+,json_valid,subtotal_acc,tax_acc,total_acc,item_name_f1
+always-null (do nothing),1.0,0.35,0.59,0.05,0.0
+"Qwen3-1.7B, no training",0.99,0.59,0.81,0.69,0.584
+Claude Haiku 5.5,1.0,0.93,0.97,0.91,0.854
+Claude Sonnet 5.5,1.0,0.92,0.99,0.91,0.889
+"Qwen3-1.7B, fine-tuned (LoRA SFT, 800 receipts)",1.0,0.97,0.98,0.97,0.869

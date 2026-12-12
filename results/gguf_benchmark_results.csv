@@ -1,0 +1,6 @@
+model,mode,errors,size_gb,json_valid,subtotal_acc,tax_acc,total_acc,item_name_f1,sec_per_receipt,tokens_per_sec
+Q8_0,chat,0,1.83,1.0,0.93,0.97,0.9,0.852,1.84,64.8
+Q4_K_M,chat,0,1.11,1.0,0.92,0.97,0.91,0.832,1.28,95.7
+Q2_K,chat,12,0.78,0.0,0.0,0.0,0.0,0,5.23,100.9
+Q8_0,raw,0,1.83,1.0,0.93,0.97,0.9,0.852,1.81,64.6
+Q4_K_M,raw,0,1.11,1.0,0.92,0.97,0.91,0.828,1.26,95.8

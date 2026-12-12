@@ -1,0 +1,5 @@
+,json_valid,subtotal_acc,tax_acc,total_acc,item_name_f1
+Qwen3-1.7B untrained,0.99,0.59,0.81,0.69,0.584
+Claude Haiku 5.5 teacher (prompted),1.0,0.93,0.97,0.91,0.854
+Student on human labels (rank 8),1.0,0.98,0.98,0.96,0.888
+Student on Haiku labels (rank 8),1.0,0.95,0.97,0.95,0.844

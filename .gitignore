@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.env
+*.gguf
+cord_test_gold.jsonl
+demo/examples.json

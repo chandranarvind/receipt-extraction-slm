@@ -1,0 +1,4 @@
+run,json_valid,subtotal_acc,tax_acc,total_acc,item_name_f1,sec_per_receipt
+T1 8B-teacher,1.0,0.98,0.99,0.96,0.873,4.12
+G1 1.7B-GKD,1.0,0.93,0.89,0.95,0.796,0.88
+R1 1.7B-SFT+GRPO,1.0,0.97,0.98,0.97,0.867,0.85

@@ -1,0 +1,123 @@
+# Product Brief: Private, On-Device Receipt Extraction
+
+**Author:** Arvind Chandran, Staff Product Manager
+**Status:** Prototype validated on a public benchmark; not yet production
+
+## 1. Summary
+
+A 1.7B-parameter model fine-tuned on 800 labelled receipts extracts line items, subtotal, tax and total more accurately than prompted frontier models (0.97 vs 0.91 total accuracy on 100 held-out receipts). Its 4-bit build is 1.11 GB, runs offline on a laptop at 1.28 s per receipt, and scores 0.91, level with the frontier models. On this benchmark, the result shows that accurate receipt extraction does not require sending documents outside the customer's environment. Productionising it requires closing a known export gap, broadening the data beyond one receipt domain, and adding an operational safety net around payment-line errors.
+
+## 2. Business problem and target users
+
+Expense management, bookkeeping, reimbursement, tax preparation and expense analytics all start with the same step: turn a receipt or invoice into structured data. The step is high volume, repetitive and narrow, and its errors propagate into money movement and filings.
+
+| User | Job to be done | What they need from extraction |
+|---|---|---|
+| Employee submitting expenses | Snap or upload a receipt, get a pre-filled claim | Correct total, fast response, works on a phone or laptop without a reliable connection |
+| Finance / AP reviewer | Approve claims and reconcile against card feeds | Trustworthy totals and tax, clear flags when the model is unsure |
+| Small-business owner / bookkeeper | Categorise expenses and prepare tax records | Line items and tax broken out, data kept in their own environment |
+| Platform / engineering team | Run extraction as a service across products | Predictable latency, a model version they control, no data-residency exceptions |
+
+Today the default is either template-based OCR (brittle across layouts) or sending each document to a hosted frontier LLM. The second is accurate but creates the problems below.
+
+## 3. Why a small, specialised model
+
+| Concern with a hosted frontier model | How a small specialised model addresses it |
+|---|---|
+| **Privacy and data residency.** Receipts carry merchant, card, location and purchase data; every call sends it to a third party | The model runs inside the customer's environment (device, VPC or on-prem). No document leaves it |
+| **Offline and edge use.** Mobile capture, field staff and regulated sites often lack reliable connectivity | The 4-bit build is 1.11 GB and runs on a laptop CPU/GPU through Ollama or llama.cpp |
+| **Latency.** Response time depends on an external API and network | 1.28 s per receipt measured on a MacBook, with no network hop |
+| **Model version control.** A hosted model can change behaviour without notice, invalidating past validation | The weights are a pinned artifact. A new version ships only after it passes the same frozen gold set |
+| **Fit to task.** A general model must be prompted into a format; it occasionally drifts | Fine-tuning fixes the format: 100% valid JSON on the test set |
+
+The trade-off is scope: the small model is good at the task it was trained for and nothing else. That is acceptable, and in fact desirable, for a component with a fixed contract.
+
+## 4. Success criteria (set before any training)
+
+| # | Criterion | Why it matters |
+|---|---|---|
+| 1 | Beat the prompted frontier models' total accuracy on a frozen test set | Accuracy parity is the price of entry for replacing a hosted model |
+| 2 | Under 2B parameters | Keeps the model deployable on commodity laptops and edge hardware |
+| 3 | Runs locally on a laptop | Proves the privacy and offline story on real hardware, not in theory |
+| 4 | Every claim re-measured on the exact artifact that ships | Prevents a training-time number from being reported as the deployed number |
+
+The test set (100 held-out CORD v2 receipts) and the scorer were frozen before any model was trained, and every model, including the frontier baselines, was scored by the same code.
+
+## 5. Key decisions and trade-offs
+
+| Decision | Options considered | Choice and rationale |
+|---|---|---|
+| **What to measure** | Overall similarity score; per-field exact match | Per-field exact match, with **total accuracy as the headline**. The total drives money movement and is unambiguous. A do-nothing baseline scored 0.59 on tax, which showed that some fields alone are misleading |
+| **Bar to beat** | Weak open model; frontier model | Prompted Claude Haiku 5.5 and Claude Sonnet 5.5 with the identical prompt. Beating a strawman proves nothing |
+| **Base model size** | 1B, 1.7B, 8B | 1.7B. Llama-3.2-1B scored 0.94; an 8B scored 0.96 at about 5x the latency; 1.7B scored 0.97 |
+| **Training method** | Full fine-tuning; LoRA adapters | LoRA. Trains about 1% of weights on one GPU, and one base model can host several task adapters |
+| **Label source** | Human labels; labels generated by a frontier model | Both tested. Human labels: 0.97. Frontier-model labels only: 0.95, above the labelling model itself (0.91). Generated labels are a viable way to start a new document type |
+| **How much data** | 100 / 400 / 800 examples | 800. 100 examples already reached 0.93 on totals, but line-item accuracy kept improving with more data. Data volume mattered more than any hyperparameter |
+| **Text vs photo input** | OCR + text model; vision model reading the photo | Text model as primary (0.97 on clean OCR text); vision model (0.91 on photos) kept as an option that removes the OCR dependency |
+| **Heavier methods** | Larger teacher, white-box distillation (GKD), reinforcement learning (GRPO) | Rejected after testing: none beat plain fine-tuning. Simpler recipe, easier to maintain and retrain |
+| **Deployment build** | 8-bit, 4-bit, 2-bit | 4-bit (Q4_K_M). Same accuracy as 8-bit at 1.11 GB vs 1.83 GB; 2-bit produced no valid output |
+
+## 6. Results against criteria
+
+| Criterion | Target | Result | Status |
+|---|---|---|---|
+| Accuracy vs frontier models | > 0.91 total | 0.97 (GPU adapter) | Met |
+| Model size | < 2B parameters | 1.7B | Met |
+| Runs locally on a laptop | Fits in memory, about 1 s per receipt | 1.11 GB, 1.28 s per receipt (MacBook, Ollama) | Met |
+| Shipped artifact re-measured | Deployed build keeps the advantage | 4-bit build scores 0.91, level with the frontier models, not above them | Partly met |
+
+The fourth row is the most important finding for a product decision: the approach is validated on the benchmark, but the packaged build loses 6 points in the export step. The likely cause is understood (the adapter was trained on a 4-bit base and merged into 16-bit weights for export) and the fix is in the build pipeline, not in retraining.
+
+Supporting evidence:
+- Line-item names: 0.869 F1 for the fine-tuned model vs 0.854 (Haiku) and 0.889 (Sonnet).
+- Subtotal 0.97 and tax 0.98; 100% of outputs are valid JSON.
+- Remaining errors cluster on payment lines (cash tendered or change read as the total). About 3% of the public dataset's own labels appear wrong, which caps measurable accuracy.
+
+## 7. Deployment options
+
+| Option | Where it runs | Best for | Considerations |
+|---|---|---|---|
+| **On-device** | Employee laptop or desktop app via llama.cpp / Ollama | Maximum privacy, offline capture | 1.1 GB download per device; update distribution; heterogeneous hardware |
+| **In customer VPC / on-prem** | Customer-managed CPU or GPU servers | Regulated customers with residency requirements | Customer operates the runtime; needs packaging and monitoring hooks |
+| **Provider-hosted, single-tenant** | Provider-operated infrastructure, dedicated per customer | Customers who want privacy guarantees without running infrastructure | Contractual isolation instead of physical; still a network hop |
+| **Hybrid fallback** | Small model first; frontier model only for flagged cases | Highest accuracy where data policy allows | Requires customer consent for the fallback path; must be off by default where residency applies |
+
+## 8. Rollout considerations
+
+1. **Fix and re-certify the build.** Close the export gap and re-score the packaged artifact on the frozen gold set. No rollout until the shipped build is re-measured.
+2. **Broaden the gold set first.** Collect and label a test set from the target customers' real documents (locales, currencies, receipt types, photo quality) before any accuracy claim outside Indonesian restaurant receipts.
+3. **Shadow mode.** Run the model alongside the current extraction path, compare outputs, and measure disagreement by field and document type without affecting users.
+4. **Confidence routing.** Use lightweight deterministic checks as a safety net: subtotal + tax vs total (the demo already flags mismatches), total vs card-feed amount, total vs amounts on cash and change lines. Route failures to human review.
+5. **Staged exposure.** Pre-fill only (user confirms) before any straight-through processing; expand by customer segment as field-level accuracy holds.
+6. **Version pinning and regression gates.** Every model version is an immutable artifact; promotion requires passing the gold set and the shadow-mode comparison.
+
+## 9. Risks and mitigations
+
+| Risk | Likelihood / impact | Mitigation |
+|---|---|---|
+| Accuracy does not transfer to other locales, currencies or document types | High / High | Customer-specific gold sets before launch; fine-tune per domain (100 examples already gave 0.93 on totals here) |
+| Payment-line confusion (cash or change read as total) | Medium / High (wrong amount reimbursed) | Targeted training data; arithmetic and card-feed cross-checks; human review on mismatch |
+| Export or quantization silently degrades the shipped model | Observed / Medium | Re-score every packaged artifact on target hardware as a release gate; avoid 2-bit builds |
+| OCR errors in production inputs | High / Medium | Measure end to end with a real OCR step; offer the vision model where OCR quality is poor |
+| Label noise in training data caps accuracy | Medium / Medium | Audit labels with a second source (the teacher-vs-human comparison found 27 of 800 disagreements); re-label disputed examples |
+| Over-claiming from a small test set | Medium / High (credibility) | Report noise bands; treat differences under about 3 points on 100 examples as ties |
+| Model drift as receipt formats change | Medium / Medium | Periodic sampling of production documents into the gold set; scheduled re-evaluation |
+
+## 10. What it would take to productionise
+
+- **Data:** a labelled gold set (several hundred documents) per target segment, plus training data covering payment lines, multi-page invoices, discounts and service charges.
+- **Model:** fix the export path; add schema fields customers need (merchant, date, currency, payment method); re-run the ablation for each new domain.
+- **Pipeline:** an OCR front end (or the vision model), the extraction model, deterministic validation checks, and a human-review queue.
+- **Serving:** packaging for desktop (llama.cpp / Ollama), container images for VPC deployment, and update distribution with version pinning.
+- **Evaluation and monitoring:** the frozen gold set as a release gate, shadow-mode metrics, field-level accuracy dashboards from reviewed corrections, and drift alerts.
+- **Governance:** model cards per version (already published for the prototype), data-handling documentation for customer security reviews, and a policy for any frontier-model fallback.
+
+## 11. Open questions
+
+1. Which customer segments and document types come first, and can we obtain representative labelled samples from them?
+2. Is on-device the primary deployment, or is VPC hosting enough for the target customers' residency requirements?
+3. What field-level accuracy is acceptable for pre-fill versus straight-through processing, and who signs off on it?
+4. Should the default pipeline be OCR + text model or the vision model, given real-world photo quality?
+5. Is a frontier-model fallback acceptable for any segment, and how is consent captured?
+6. How often should the model be retrained, and what production signal triggers it?
+7. Which additional fields (merchant, date, currency, category) are required for launch versus later?
