@@ -1,5 +1,17 @@
 # Receipt Extraction with a Small Language Model That Beats Frontier LLMs
 
+![Receipt extraction at a glance: a fine-tuned 1.7B model reaches 0.97 total accuracy, above prompted Claude at 0.91](figures/at-a-glance.svg)
+
+**In plain English:** a small AI model reads a receipt and returns the totals as clean, structured data.
+
+**Why it matters**
+- **Beats prompting a large model:** 0.97 total accuracy vs 0.91 for prompted Claude Haiku 5.5 and Sonnet 5.5, on 100 held-out receipts.
+- **Private:** a 1.1 GB laptop build reads a receipt in about 1.3 s (0.91 on a MacBook), so data stays on the device.
+- **No human labels needed:** a student trained only on Claude-generated labels scored 0.95.
+
+---
+
+
 A 1.7B-parameter model, fine-tuned for one job, extracts receipts into structured JSON **more accurately than prompted Claude Haiku 5.5 and Claude Sonnet 5.5** (0.97 vs 0.91 total accuracy on 100 held-out receipts), and its 4-bit build runs offline on a laptop at 1.28 s per receipt (scoring 0.91 after export; see Limitations).
 
 ![Total-amount accuracy on 100 held-out receipts](figures/scoreboard.png)

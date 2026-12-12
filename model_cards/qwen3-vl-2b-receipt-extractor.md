@@ -20,6 +20,12 @@ tags:
 - qwen3
 ---
 
+![Receipt extraction at a glance](https://raw.githubusercontent.com/chandranarvind/receipt-extraction-slm/main/figures/at-a-glance.svg)
+
+**Reads receipt photos directly: this 2B vision model goes from an image to structured totals in one step, with no separate text recognition stage to build or maintain.**
+
+---
+
 # Qwen3-VL-2B receipt extractor (image to JSON)
 
 A LoRA adapter for Qwen3-VL-2B that reads a **receipt photo** directly and returns line items, subtotal, tax and total as JSON, with no separate OCR step. Fine-tuning lifted total accuracy from 0.82 to **0.91** on 100 held-out CORD v2 receipt images.

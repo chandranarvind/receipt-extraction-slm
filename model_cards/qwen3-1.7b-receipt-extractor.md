@@ -18,6 +18,12 @@ tags:
 - qwen3
 ---
 
+![Receipt extraction at a glance](https://raw.githubusercontent.com/chandranarvind/receipt-extraction-slm/main/figures/at-a-glance.svg)
+
+**Reads a receipt and returns its totals as clean JSON. This fine-tuned 1.7B model scores 0.97 total accuracy on 100 held-out receipts, above prompted Claude Haiku 5.5 and Claude Sonnet 5.5 (0.91).**
+
+---
+
 # Qwen3-1.7B receipt extractor (LoRA)
 
 A LoRA adapter for Qwen3-1.7B that turns receipt **text** into structured JSON: line items (name, qty, price), subtotal, tax and total. On 100 held-out CORD v2 receipts it gets the total right **97%** of the time, ahead of prompted Claude Haiku 5.5 and Claude Sonnet 5.5 (both 91%), in a model small enough to run offline on a laptop.

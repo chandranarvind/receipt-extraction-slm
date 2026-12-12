@@ -19,6 +19,12 @@ tags:
 - qwen3
 ---
 
+![Receipt extraction at a glance](https://raw.githubusercontent.com/chandranarvind/receipt-extraction-slm/main/figures/at-a-glance.svg)
+
+**No human labels needed: this 1.7B student was trained only on Claude-generated labels and scored 0.95 total accuracy, beating its teacher (0.91).**
+
+---
+
 # Qwen3-1.7B receipt extractor, distilled from Claude Haiku
 
 A LoRA adapter for Qwen3-1.7B that turns receipt text into structured JSON (line items, subtotal, tax, total), trained with **no human labels**. Claude Haiku 5.5 labelled the 800 training receipts (black-box distillation), and the 1.7B student learned from those labels. The student **outscored its own teacher** on totals: 0.95 vs 0.91 on 100 held-out CORD v2 receipts.

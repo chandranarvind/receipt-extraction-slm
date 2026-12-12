@@ -21,6 +21,12 @@ tags:
 - qwen3
 ---
 
+![Receipt extraction at a glance](https://raw.githubusercontent.com/chandranarvind/receipt-extraction-slm/main/figures/at-a-glance.svg)
+
+**Runs privately on a laptop: this 1.1 GB 4-bit build reads a receipt in about 1.3 s on a MacBook and scores 0.91, so receipt data never has to leave the device. 900+ downloads.**
+
+---
+
 # Qwen3-1.7B receipt extractor: GGUF for laptops (Ollama / llama.cpp)
 
 Quantized GGUF builds of [qwen3-1.7b-receipt-extractor](https://huggingface.co/chandranarvind/qwen3-1.7b-receipt-extractor), a Qwen3-1.7B fine-tune that turns receipt text into structured JSON (line items, subtotal, tax, total). The recommended **Q4_K_M** file is 1.11 GB, runs offline on a MacBook at about 1.3 s per receipt, and scores **0.91** total accuracy on 100 held-out CORD v2 receipts.
